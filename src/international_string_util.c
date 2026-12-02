@@ -1,4 +1,5 @@
 #include "global.h"
+#include "text_language.h"
 #include "international_string_util.h"
 #include "list_menu.h"
 #include "pokedex.h"
@@ -92,6 +93,8 @@ void CopyMonCategoryText(int dexNum, u8 *dest)
 
 u8 *GetStringClearToWidth(u8 *dest, int fontId, const u8 *str, int totalStringWidth)
 {
+    str = GET_TEXT(str);
+
     u8 *buffer;
     int width;
     int clearWidth;

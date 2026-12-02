@@ -125,6 +125,101 @@ variantes, que es exactamente el andamiaje que necesita la Opción B.
 
 ---
 
+## 2bis. Opción B en detalle — "text handles" (decisión tomada)
+
+**Decisión: B — una sola ROM con selector de idioma en runtime.**
+
+### El problema
+
+El texto se referencia hoy por **puntero directo** en 24 200 sitios:
+
+| forma | nº | ejemplo |
+|---|---|---|
+| `msgbox <label>, TIPO` (asm) | 15 841 | `msgbox gText_PokemartSign, MSGBOX_SIGN` |
+| `const u8 gText_X[] = _("…")` (C) | 8 391 | `gText_Pokemon` |
+| tablas indexadas | 1 392 | `gSpeciesNames[SPECIES_X]` |
+
+Un puntero a una ROM no se puede cambiar en runtime → para cambiar de idioma hay que pasar de
+"puntero" a "identificador".
+
+### La solución: *text handles* (punteros etiquetados)
+
+En vez de un puntero, cada texto se representa por un **handle**: un `u32` con el bit alto puesto
+que contiene el **id** del texto. Como la GBA tiene 32 MB de espacio de direcciones, ninguna
+direccion real puede tener el bit 31 activo → **un handle nunca se confunde con un puntero**.
+
+```c
+#define TEXT_HANDLE_FLAG  0x80000000
+#define TEXT_HANDLE(id)    ((const u8 *)(TEXT_HANDLE_FLAG | (id)))
+
+extern u8 gLanguage;   // LANGUAGE_ENGLISH / LANGUAGE_SPANISH / LANGUAGE_CATALAN
+
+const u8 *ResolveText(const u8 *handle);   // handle -> puntero real del idioma actual
+#define GET_TEXT(x) ResolveText(x)
+```
+
+El cambio de idioma es solo `gLanguage = LANGUAGE_SPANISH;` — nada más que recompilar.
+
+### Puntos de resolución (pocos y localised)
+
+Medido sobre el código real:
+
+| consumidor | nº de sitios | acción |
+|---|---|---|
+| `sizeof(gText_*)` | **0** | — |
+| comparaciones de punteros de texto | **0** | — |
+| `&gText_*` | **2** | revisar a mano |
+| `StringCopy` / `StringLength` con texto | **335** | se resuelven **dentro** de `StringCopy`/`StringLength` |
+
+Los puntos donde hay que resolver el handle:
+
+1. `src/string_util.c`: `StringCopy`, `StringCopyN`, `StringLength`, `StringCompare`,
+   `StringAppend`, `IsStringLengthAtLeast`.
+2. `src/text.c`: `AddTextPrinterParameterized` (entrada al motor de texto) y `GetStringWidth`.
+3. `src/scrcmd.c`: los comandos que consumen texto del contexto de script
+   (`ScrCmd_message`, `ScrCmd_messageautoscroll`, `ScrCmd_messageinstant`, `ScrCmd_drawboxtext`,
+   `ScrCmd_multichoice*`, `ScrCmd_bufferstdstring`, `ScrCmd_bufferstring`, `ScrCmd_vbufferstring`,
+   `ScrCmd_addelevmenuitem`, `ScrCmd_braillemessage`).
+
+`ResolveText` es un branch barato (`if (ptr & 0x80000000)`), asi que el impacto en rendimiento es
+minimo.
+
+### Datos: donde vive cada idioma
+
+```
+src/data/text/
+  text_ids.h          # GENERADO:  #define TXT_Foo 123
+  text_ptrs.c         # GENERADO:  const u8 * const gTextPtrs[NUM_LANGUAGES][NUM_TEXTS]
+  lang/en/…           # texto por idioma, editable a mano (espejo de los ficheros originales)
+  lang/es/…
+  lang/cat/…
+data/maps/<Mapa>/
+  text_en.inc  text_es.inc  text_cat.inc   # texto de mapas, separado de scripts.inc
+```
+
+El puntero a texto pasa a ser un id numerico → la tabla de punteros por idioma son ~24 200 × 3 ×
+4 bytes ≈ **290 KB de ROM** (hay ~13 MB libres) y **0 bytes de RAM** (es `const`).
+
+### Generador (`tools/textlang/`)
+
+Python, con dos modos:
+
+- `extract` — **una sola vez**: recorre el repo, extrae los textos de C y de asm, los escribe en
+  `lang/<id>/…`, y reescribe los originales para que usen ids.
+- `build` — **cada vez**: regenera `text_ids.h` y `text_ptrs.c` a partir de `lang/…`.
+
+Invariante de CI: **los 3 idiomas deben tener exactamente el mismo conjunto de simbolos**
+(si no, error de compilacion → nunca hay un texto roto en pantalla).
+
+### Persistencia y selector
+
+- `gLanguage` global, persistido en `SaveBlock1` (junto a las preferencias existentes).
+- Selector en el **menú de opciones** (`src/option_menu.c`), que ya existe.
+- Cambio en caliente: se puede permitir cambiar solo en el menú (seguro) o en cualquier momento
+  (requiere invalidar los text printers activos).
+
+---
+
 ## 3. Recomendación
 
 **Arrancar por la Opción A** y decidir la B al final, con los datos ya resueltos.

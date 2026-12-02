@@ -2,6 +2,7 @@
 #include "string_util.h"
 #include "text.h"
 #include "strings.h"
+#include "text_language.h"
 
 EWRAM_DATA u8 gStringVar1[0x100] = {0};
 EWRAM_DATA u8 gStringVar2[0x100] = {0};
@@ -29,6 +30,8 @@ u8 *StringCopy_Nickname(u8 *dest, const u8 *src)
 {
     u8 i;
     u32 limit = POKEMON_NAME_LENGTH;
+
+    src = GET_TEXT(src);
 
     for (i = 0; i < limit; i++)
     {
@@ -60,6 +63,8 @@ u8 *StringCopy_PlayerName(u8 *dest, const u8 *src)
     s32 i;
     s32 limit = PLAYER_NAME_LENGTH;
 
+    src = GET_TEXT(src);
+
     for (i = 0; i < limit; i++)
     {
         dest[i] = src[i];
@@ -74,6 +79,8 @@ u8 *StringCopy_PlayerName(u8 *dest, const u8 *src)
 
 u8 *StringCopy(u8 *dest, const u8 *src)
 {
+    src = GET_TEXT(src);
+
     while (*src != EOS)
     {
         *dest = *src;
@@ -97,6 +104,8 @@ u8 *StringCopyN(u8 *dest, const u8 *src, u8 n)
 {
     u16 i;
 
+    src = GET_TEXT(src);
+
     for (i = 0; i < n; i++)
         dest[i] = src[i];
 
@@ -115,6 +124,8 @@ u16 StringLength(const u8 *str)
 {
     u16 length = 0;
 
+    str = GET_TEXT(str);
+
     while (str[length] != EOS)
         length++;
 
@@ -123,6 +134,9 @@ u16 StringLength(const u8 *str)
 
 s32 StringCompare(const u8 *str1, const u8 *str2)
 {
+    str1 = GET_TEXT(str1);
+    str2 = GET_TEXT(str2);
+
     while (*str1 == *str2)
     {
         if (*str1 == EOS)
@@ -136,6 +150,9 @@ s32 StringCompare(const u8 *str1, const u8 *str2)
 
 s32 StringCompareN(const u8 *str1, const u8 *str2, u32 n)
 {
+    str1 = GET_TEXT(str1);
+    str2 = GET_TEXT(str2);
+
     while (*str1 == *str2)
     {
         if (*str1 == EOS)
@@ -152,6 +169,8 @@ s32 StringCompareN(const u8 *str1, const u8 *str2, u32 n)
 bool8 IsStringLengthAtLeast(const u8 *str, s32 n)
 {
     u8 i;
+
+    str = GET_TEXT(str);
 
     for (i = 0; i < n; i++)
         if (str[i] && str[i] != EOS)
@@ -334,6 +353,8 @@ u8 *ConvertIntToHexStringN(u8 *dest, s32 value, enum StringConvertMode mode, u8 
 
 u8 *StringExpandPlaceholders(u8 *dest, const u8 *src)
 {
+    src = GET_TEXT(src);
+
     for (;;)
     {
         u8 c = *src++;
@@ -537,6 +558,8 @@ u8 *StringFill(u8 *dest, u8 c, u16 n)
 
 u8 *StringCopyPadded(u8 *dest, const u8 *src, u8 c, u16 n)
 {
+    src = GET_TEXT(src);
+
     while (*src != EOS)
     {
         *dest++ = *src++;
@@ -705,6 +728,9 @@ static const u8 *SkipExtCtrlCode(const u8 *s)
 s32 StringCompareWithoutExtCtrlCodes(const u8 *str1, const u8 *str2)
 {
     s32 retVal = 0;
+
+    str1 = GET_TEXT(str1);
+    str2 = GET_TEXT(str2);
 
     while (1)
     {

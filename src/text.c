@@ -6,6 +6,7 @@
 #include "sound.h"
 #include "constants/songs.h"
 #include "string_util.h"
+#include "text_language.h"
 #include "window.h"
 #include "text.h"
 #include "blit.h"
@@ -286,6 +287,9 @@ bool16 AddTextPrinter(struct TextPrinterTemplate *printerTemplate, u8 speed, Tex
         sTempTextPrinter.subStructFields[i] = 0;
 
     sTempTextPrinter.printerTemplate = *printerTemplate;
+    /* Unico punto de entrada al motor de texto: aqui se resuelven los
+     * "text handles" (ids de texto multiidioma) a punteros reales. */
+    sTempTextPrinter.printerTemplate.currentChar = GET_TEXT(printerTemplate->currentChar);
     sTempTextPrinter.callback = callback;
     sTempTextPrinter.minLetterSpacing = 0;
     sTempTextPrinter.japanese = 0;
@@ -1335,6 +1339,8 @@ s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
     const u8 *bufferPointer;
     int glyphWidth;
     s32 width;
+
+    str = GET_TEXT(str);
 
     isJapanese = 0;
     minGlyphWidth = 0;

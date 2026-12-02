@@ -1,6 +1,8 @@
 #ifndef GUARD_STRINGS_H
 #define GUARD_STRINGS_H
 
+#include "text_language.h"
+
 // Placeholders
 extern const u8 gText_ExpandedPlaceholder_Empty[];
 extern const u8 gText_ExpandedPlaceholder_Kun[];
@@ -328,12 +330,13 @@ extern const u8 gText_SaveFileErased[];
 extern const u8 gText_SaveFileCorrupted[];
 extern const u8 gJPText_No1MSubCircuit[];
 extern const u8 gText_BatteryRunDry[];
-extern const u8 gText_MainMenuNewGame[];
-extern const u8 gText_MainMenuOption[];
-extern const u8 gText_MainMenuContinue[];
 extern const u8 gText_MainMenuMysteryGift2[];
 extern const u8 gText_MainMenuMysteryEvents[];
-extern const u8 gText_MainMenuMysteryGift[];
+// Textos multiidioma: se resuelven en runtime a traves de gTextPtrs.
+#define gText_MainMenuNewGame     TEXT_HANDLE(TXT_MainMenuNewGame)
+#define gText_MainMenuOption      TEXT_HANDLE(TXT_MainMenuOption)
+#define gText_MainMenuContinue    TEXT_HANDLE(TXT_MainMenuContinue)
+#define gText_MainMenuMysteryGift TEXT_HANDLE(TXT_MainMenuMysteryGift)
 extern const u8 gText_WirelessNotConnected[];
 extern const u8 gText_MysteryGiftCantUse[];
 extern const u8 gText_MysteryEventsCantUse[];

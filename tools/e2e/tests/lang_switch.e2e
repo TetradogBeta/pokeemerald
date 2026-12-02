@@ -1,0 +1,31 @@
+# Test E2E: arranque del juego + cambio de idioma en el menu principal.
+#
+# Se ejecuta con el frontend SDL de mGBA en modo HEADLESS (sin ventana, sin
+# sonido) inyectando las teclas con un shim LD_PRELOAD. Tiempos en ms.
+#
+# La intro de Pokemon Emerald dura ~85 s reales y no se puede saltar, asi que
+# el test tarda ~90 s.
+
+echo "Esperando a que termine la intro (~85 s)..."
+wait 84000
+shot 01_titulo
+
+echo "Entrando al menu principal (START)..."
+key START 200
+wait 3000
+shot 02_menu_eng
+
+echo "Cambiando a ESPANOL (SELECT)..."
+key SELECT 200
+wait 1500
+shot 03_menu_spa
+
+echo "Cambiando a CATALAN (SELECT)..."
+key SELECT 200
+wait 1500
+shot 04_menu_cat
+
+echo "Volviendo a INGLES (SELECT)..."
+key SELECT 200
+wait 1500
+shot 05_menu_eng_vuelta

@@ -30,6 +30,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "strings.h"
+#include "text_language.h"
 #include "string_util.h"
 #include "task.h"
 #include "text.h"
@@ -899,6 +900,13 @@ static bool8 HandleMainMenuInput(u8 taskId)
         SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, DISPLAY_WIDTH));
         SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(0, DISPLAY_HEIGHT));
         gTasks[taskId].func = Task_HandleMainMenuBPressed;
+    }
+    else if (JOY_NEW(SELECT_BUTTON))
+    {
+        // TEMPORAL: slice de validacion del multiidioma.
+        // Cambia el idioma y redibuja el menu.
+        gLanguage = (gLanguage + 1) % NUM_TEXT_LANGUAGES;
+        gTasks[taskId].func = Task_DisplayMainMenu;
     }
     else if ((JOY_NEW(DPAD_UP)) && tCurrItem > 0)
     {
